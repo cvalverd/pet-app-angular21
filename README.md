@@ -46,6 +46,17 @@ ruta a `http://localhost:8080`; en la nube, configura el proxy web para reenviar
 del backend. Este esquema evita depender del `localhost` del navegador y no requiere CORS entre
 contenedores.
 
+## Pruebas y cobertura
+
+```bash
+npm ci
+npm test -- --watch=false --coverage
+```
+
+La cobertura incluye los archivos TypeScript de `src/app` y exige un mínimo global del 100% de líneas.
+El informe HTML queda en `coverage/`. El workflow de despliegue ejecuta esta verificación antes de
+publicar la imagen.
+
 ### Despliegue reproducible en EC2
 
 Para la actividad de clase, sigue el [manual paso a paso](./MANUAL-CLASE.md).
