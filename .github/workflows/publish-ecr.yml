@@ -14,8 +14,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  sonarqube:
+    name: SonarQube quality gate
+    uses: ./.github/workflows/sonarqube.yml
+    permissions:
+      contents: read
+      id-token: write
+
   publish:
     name: Build and publish image
+    needs: sonarqube
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30

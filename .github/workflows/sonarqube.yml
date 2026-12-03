@@ -1,0 +1,68 @@
+name: SonarQube
+
+on:
+  # On main, this workflow is called by publish-ecr.yml so the deployment
+  # waits for (and is blocked by) the quality gate.
+  workflow_call:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  build:
+    name: Build and analyze
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Required for secretless (OIDC) SonarQube authentication
+    env:
+      LCOV_REPORT: coverage/pet-app-angular21/lcov.info
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0 # Shallow clones should be disabled for a better relevancy of analysis
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests and generate coverage report
+        run: npm test -- --watch=false --coverage
+
+      - name: Verify coverage report exists
+        shell: bash
+        run: |
+          if [[ ! -f "$LCOV_REPORT" ]]; then
+            echo "::error::Coverage report not found at $LCOV_REPORT. Generated files:"
+            find coverage -name 'lcov.info' -print || true
+            exit 1
+          fi
+
+      - name: Cache SonarQube packages
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar
+          restore-keys: ${{ runner.os }}-sonar
+
+      - uses: SonarSource/sonarqube-auth-action@v1.2
+        id: auth
+
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        with:
+          args: >
+            -Dsonar.organization=cvalverd
+            -Dsonar.projectKey=cvalverd_pet-app-angular21
+            -Dsonar.sources=src
+            -Dsonar.tests=src
+            -Dsonar.exclusions=**/*.spec.ts
+            -Dsonar.test.inclusions=**/*.spec.ts
+            -Dsonar.coverage.exclusions=src/*.ts
+            -Dsonar.javascript.lcov.reportPaths=${{ env.LCOV_REPORT }}
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.qualitygate.timeout=300
