@@ -53,7 +53,7 @@ npm ci
 npm test -- --watch=false --coverage
 ```
 
-La cobertura incluye los archivos TypeScript de `src/app` y exige un mínimo global del 100% de líneas.
+La cobertura incluye los archivos TypeScript de `src/app` y exige un mínimo global del 60% de líneas.
 El informe HTML queda en `coverage/`. El workflow de despliegue ejecuta esta verificación antes de
 publicar la imagen.
 

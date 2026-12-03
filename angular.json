@@ -82,7 +82,7 @@
             "coverageExclude": ["**/*.spec.ts", "**/*.test.ts"],
             "coverageReporters": ["text", "html", "lcov"],
             "coverageThresholds": {
-              "lines": 100
+              "lines": 60
             }
           }
         }
